@@ -1,0 +1,17 @@
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.meshchat">
+    <application
+        android:allowBackup="true"
+        android:label="MeshChat"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+        <activity android:name=".ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.ChatActivity"/>
+        <activity android:name=".ui.PeerListActivity"/>
+    </application>
+</manifest>
