@@ -1,47 +1,80 @@
-# MeshChat - Decentralized P2P Android Messenger
+# MeshChat
 
-A decentralized, end-to-end encrypted local peer-to-peer (P2P) messaging application for Android using Bluetooth LE/Classic connections and local Room SQLite databases.
+The start of a messenger for nearby phones without internet, with working message encryption.
 
-# Overview
-Centralized communication networks fail during natural disasters, in remote locations, or under strict network blockades. Standard messaging apps require internet or cellular base stations. `MeshChat` addresses this by establishing a decentralized, local-only P2P communication network. Built natively for Android using Kotlin, it utilizes Bluetooth Classic and Low Energy (BLE) to advertise, discover, and route messages across peer devices. By combining mesh routing algorithms with end-to-end encryption, it provides secure communication without internet connectivity.
+<!-- demo:start -->
+[![Watch the demo of MeshChat](https://sreechakra180.github.io/project-videos/meshchat/thumb.jpg)](https://sreechakra180.github.io/project-videos/meshchat/)
 
-# Core Engineering Highlights
-* **Bluetooth Mesh Controller**: Manages local RFCOMM channel loops, BLE advertisements, and background socket listening threads.
-* **End-to-End Encryption (E2EE)**: Implements cryptographic key exchanges and message encrypt/decrypt pipelines using custom Key and Crypto managers.
-* **Room SQL Database**: Uses Room library to log local message histories and peer device mappings with ACID compliance.
-* **Android Service Integration**: Implements a persistent background service (`BluetoothMeshService`) to maintain network connections when the UI is inactive.
-* **Interactive UI Views**: Multi-activity layouts managing peer lists, chat screens, and connection states.
+**[Watch the video](https://sreechakra180.github.io/project-videos/meshchat/)** (2:56, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/meshchat/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
-# What Makes This Project Different
-`MeshChat` operates without centralized servers. It implements a P2P routing protocol: when a node receives a message, it verifies the recipient key and propagates the packet across adjacent peers if needed. The local storage handles message states (sent, received, read) offline, and automatically synchronizes history when devices reconnect.
+**Status:** Partial - encryption works and is tested; Bluetooth is not written
+<!-- demo:end -->
 
-# System Architecture
+## The problem
+
+When networks fail, for example in a disaster, normal chat apps stop working. Nearby phones could still pass messages on.
+
+## What it does
+
+- Screens for devices and chats
+- Message format with sender and hops
+- Local message database
+- End-to-end encryption, tested on a computer
+- Safety number to compare with the other person
+
+## How it works
+
 ```mermaid
-graph TD
-    UI[Chat / Peer Activities] --> |Message Actions| Service[Bluetooth Mesh Service]
-    Service --> |Database Writes| Room[Room SQLite DB]
-    Service --> |Raw Bytes| Crypto[Crypto Manager]
-    Crypto --> |Encrypted Payload| BTController[Bluetooth Mesh Controller]
-    BTController --> |Bluetooth RFCOMM / BLE| AdjacentPeer[Adjacent Peer Node]
+flowchart LR
+    n00["Screens<br/>Devices and chat"]
+    n10["Mesh service<br/>Runs in background"]
+    n20["Mesh controller<br/>To be written"]
+    n21["Crypto manager<br/>Tested on a computer"]
+    n30["Room database<br/>Saved messages"]
+    n00 --> n10
+    n10 --> n20
+    n10 --> n21
+    n20 --> n30
+    n21 --> n30
 ```
-* **UI Layer**: Native Android activities managing chats and list adapters.
-* **Service Layer**: Background service coordinating encryption and socket queues.
-* **Network Controller**: Manages low-level Bluetooth discovery, socket bindings, and data transfers.
-* **Relational Storage**: Room database indexing messages and verified peer public keys.
 
-# Tech Stack & Engineering Rationale
-* **Kotlin (Android)** -> Native platform performance, thread safety, and modern SDK access.
-* **Bluetooth Classic & LE** -> Standard, hardware-native P2P communication without internet.
-* **Room Database (SQLite)** -> Lightweight local storage with relational query mapping.
-* **Java Cryptography Architecture** -> High-performance AES/RSA cryptographic operations.
+| Part | Where | What it does |
+|---|---|---|
+| Mesh controller | `app/src/main/java/com/example/meshchat/bluetooth/BluetoothMeshController.kt` | Bluetooth part, not finished |
+| Encryption | `app/src/main/java/com/example/meshchat/crypto/CryptoManager.kt` | Seals and opens messages |
+| Keys | `app/src/main/java/com/example/meshchat/crypto/KeyManager.kt` | Own key pair and keys of known people |
+| Key storage | `app/src/main/java/com/example/meshchat/crypto/AndroidSecretStore.kt` | Android Keystore, not tested on a phone |
+| Tests | `app/src/test/java/com/example/meshchat/EncryptionTest.kt` | Normal use and attacks |
+| Test runner | `check_encryption.py` | Runs the tests without the Android SDK |
+| Database | `app/src/main/java/com/example/meshchat/database/MessageDatabase.kt` | Room setup |
+| Message | `app/src/main/java/com/example/meshchat/model/MeshMessage.kt` | Message format |
+| Chat screen | `app/src/main/java/com/example/meshchat/ui/ChatActivity.kt` | Interface |
 
-# Engineering Challenges Solved
-* **Socket Failures During Connection Loss**: Mobile devices constantly change physical locations, causing Bluetooth connections to drop. The service addresses this by implementing an automatic reconnection queue: it monitors socket statuses, retries failed handshakes, and queues outgoing messages in the local database, flushing them immediately upon reconnection.
+## Design decisions
 
-# Future Expansion
-* **Wi-Fi Direct Mesh**: Add Wi-Fi Direct (P2P) support to increase data transfer speeds and range.
-* **Multi-hop Routing Engine**: Implement an ad-hoc mesh routing protocol (e.g. AODV) for multi-device message hopping.
-* **Cross-Platform Bridge**: Build an iOS Swift client using Multipeer Connectivity to enable cross-platform mesh networks.
+- Room keeps history without internet
+- Transport, encryption and storage are separate classes
+- P-256 key agreement, HKDF-SHA256 and AES-256-GCM: standard methods that Android already includes
+- A device ID is a fingerprint of the public key, so an ID cannot be used with another key
+- Relays may change only the hop counters and the status
 
-# Developer Notes
-This app represents a deep dive into Android systems programming, Bluetooth protocols, and local cryptography. Iterative development focused on managing hardware-level connection states and background threading limits on Android.
+## Run it
+
+```
+python check_encryption.py   # encryption tests, no phone needed
+```
+
+## Built with
+
+Kotlin, Android, Room, Bluetooth LE, Coroutines
+
+## Known limits
+
+- Bluetooth sending is not written
+- The encryption is not connected to the app yet, because nothing sends messages
+- If someone steals the receiver's private key, they can read old messages too
+- Relays see who writes to whom, when, and how long a message is
+- The receiver must ignore a message ID that it already has, or an old message can be sent again
+- The encryption has had no outside security review
+- The app was not built here: no Android SDK. Key storage was only checked for type errors
+- Three build problems remain: the module's build.gradle is in app/src instead of app, the manifest names classes in packages that do not exist, and the Parcelize plugin is missing
