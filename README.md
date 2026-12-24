@@ -5,7 +5,7 @@ The start of a messenger for nearby phones without internet, with working messag
 <!-- demo:start -->
 [![Watch the demo of MeshChat](https://sreechakra180.github.io/project-videos/meshchat/thumb.jpg)](https://sreechakra180.github.io/project-videos/meshchat/)
 
-**[Watch the video](https://sreechakra180.github.io/project-videos/meshchat/)** (3:08, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/meshchat/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
+**[Watch the video](https://sreechakra180.github.io/project-videos/meshchat/)** (3:08, AI voice) · [Google Drive](https://drive.google.com/file/d/1BOs5zIfVUMQXRxO5cAesxHpGJFMLf-ax/view) · **[MP4 file](https://sreechakra180.github.io/project-videos/meshchat/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
 **Status:** Partial - encryption works and is tested; Bluetooth is not written
 <!-- demo:end -->
